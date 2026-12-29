@@ -337,7 +337,7 @@ export default function CompanySetupPage() {
             </div>
 
             {/* Founded Year & Employee Count */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="foundedYear"
@@ -409,7 +409,7 @@ export default function CompanySetupPage() {
             {/* Location */}
             <div className="border-t pt-6">
               <h3 className="text-sm font-medium text-gray-700 mb-4">{t('location')}</h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="city"
