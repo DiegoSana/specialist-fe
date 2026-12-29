@@ -430,6 +430,13 @@
         "label": "Avisame por WhatsApp cuando haya un pedido para mí",
         "enabledHelp": "Te vamos a avisar apenas aparezca un pedido en tu rubro. No hace falta que vuelvas a revisar."
       },
+      "search": {
+        "placeholder": "Buscar por oficio, descripción o cliente...",
+        "noResults": {
+          "title": "No encontramos resultados",
+          "description": "Probá con otra palabra clave o borrá el filtro para ver todos los trabajos disponibles."
+        }
+      },
       "filters": {
         "all": "Todas",
         "myTrades": "Mis oficios",

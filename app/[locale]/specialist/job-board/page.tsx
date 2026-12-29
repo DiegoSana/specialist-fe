@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -8,6 +8,32 @@ import { useAvailableRequests, useExpressInterest, useRemoveInterest, useMyInter
 import { useMyProfessionalProfile, useUpdateProfessionalMatchNotification } from '@/hooks/use-professional-profile';
 import ProtectedLayout from '@/components/layout/protected-layout';
 import { Request } from '@/types';
+
+// Debounces a fast-changing value (e.g. a search input) so dependent work (filtering a list)
+// only runs `delayMs` after the value settles, instead of on every keystroke. Local to this
+// component since it's the only user of debounced search on this screen.
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+
+  return debounced;
+}
+
+// Matches the same fields rendered on each job-board card: trade badge, description and client
+// name. Case-insensitive substring match.
+function matchesKeyword(request: Request, query: string): boolean {
+  const tradeName = request.trade?.name ?? '';
+  const description = request.description ?? '';
+  const clientName = `${request.client?.firstName ?? ''} ${request.client?.lastName ?? ''}`;
+
+  return [tradeName, description, clientName].some((field) =>
+    field.toLowerCase().includes(query)
+  );
+}
 
 // Component for interest button with loading state
 function InterestButton({ request }: { request: Request }) {
@@ -106,6 +132,16 @@ export default function JobBoardPage() {
   const { data: professionalProfile } = useMyProfessionalProfile();
   const updateMatchNotification = useUpdateProfessionalMatchNotification();
 
+  const [searchInput, setSearchInput] = useState('');
+  const debouncedSearch = useDebouncedValue(searchInput, 300);
+  const trimmedSearch = debouncedSearch.trim().toLowerCase();
+
+  const filteredRequests = useMemo(() => {
+    if (!requests) return requests;
+    if (!trimmedSearch) return requests;
+    return requests.filter((request) => matchesKeyword(request, trimmedSearch));
+  }, [requests, trimmedSearch]);
+
   const handleToggleMatchNotification = () => {
     updateMatchNotification.mutate(!professionalProfile?.notifyOnNewMatchingRequest);
   };
@@ -122,13 +158,50 @@ export default function JobBoardPage() {
           </p>
         </div>
 
+        {!isLoading && requests && requests.length > 0 && (
+          <div className="mb-6">
+            <div className="relative max-w-md">
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.35 4.35a7.5 7.5 0 0012.3 12.3z" />
+              </svg>
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={t('search.placeholder')}
+                aria-label={t('search.placeholder')}
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+        )}
+
         {isLoading ? (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
+        ) : requests && requests.length > 0 && filteredRequests && filteredRequests.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.35 4.35a7.5 7.5 0 0012.3 12.3z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-medium text-gray-800 mb-2">
+              {t('search.noResults.title')}
+            </h3>
+            <p className="text-gray-500 max-w-sm mx-auto">
+              {t('search.noResults.description')}
+            </p>
+          </div>
         ) : requests && requests.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {requests.map((request) => (
+            {filteredRequests?.map((request) => (
               <div
                 key={request.id}
                 className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"

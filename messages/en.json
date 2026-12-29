@@ -430,6 +430,13 @@
         "label": "Notify me on WhatsApp when there's a request for me",
         "enabledHelp": "We'll notify you as soon as a request in your trade appears. No need to keep checking back."
       },
+      "search": {
+        "placeholder": "Search by trade, description or client...",
+        "noResults": {
+          "title": "No results found",
+          "description": "Try a different keyword or clear the filter to see all available jobs."
+        }
+      },
       "filters": {
         "all": "All",
         "myTrades": "My trades",
