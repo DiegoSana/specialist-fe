@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchProviders, UnifiedProvider } from '@/hooks/use-providers';
-import AppLayout from '@/components/layout/app-layout';
+import ProtectedLayout from '@/components/layout/protected-layout';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import ProviderDetailModal from '@/components/providers/provider-detail-modal';
@@ -43,7 +43,7 @@ export default function ProfessionalsPage() {
   };
 
   return (
-    <AppLayout>
+    <ProtectedLayout requireProfile={false}>
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">{t('title')}</h1>
@@ -273,7 +273,7 @@ export default function ProfessionalsPage() {
           />
         )}
       </div>
-    </AppLayout>
+    </ProtectedLayout>
   );
 }
 
